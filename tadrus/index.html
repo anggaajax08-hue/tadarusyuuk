@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tadarus Yuk</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 L65 20 L80 20 L80 35 L95 50 L80 65 L80 80 L65 80 L50 95 L35 80 L20 80 L20 65 L5 50 L20 35 L20 20 L35 20 Z' fill='none' stroke='%238fb9a8' stroke-width='3'/><path d='M35 45 L50 55 L65 45 M35 52 L50 62 L65 52' fill='none' stroke='%238fb9a8' stroke-width='3' stroke-linecap='round'/></svg>">
+
+    <style>
+        :root {
+            --primary: #8fb9a8;
+            --primary-dark: #7aa393;
+            --primary-light: rgba(224, 242, 241, 0.9);
+            --bg-overlay: rgba(253, 250, 246, 0.85);
+            --card: rgba(255, 255, 255, 0.95);
+            --text: #5a5a5a;
+            --sub: #999;
+            --wa-color: #25D366;
+        }
+
+        .dark-mode {
+            --bg-overlay: rgba(26, 26, 26, 0.85);
+            --card: rgba(45, 45, 45, 0.95);
+            --text: #e0e0e0;
+            --sub: #bbb;
+            --primary-light: rgba(61, 77, 77, 0.9);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0; display: flex; justify-content: center; align-items: center;
+            height: 100vh; transition: 0.3s; overflow: hidden;
+            background-color: #fdfaf6;
+            background-image: url('Lb.png'); background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-overlay); z-index: -2; pointer-events: none;
+        }
+
+        .decoration {
+            position: fixed; font-family: "Times New Roman", serif; font-weight: bold;
+            color: var(--primary); z-index: -1; opacity: 0.2; animation: floatUpDown 8s ease-in-out infinite; user-select: none;
+        }
+        .allah { top: 10%; left: 5%; font-size: 80px; }
+        .muhammad { bottom: 10%; right: 5%; font-size: 70px; animation-delay: 4s; }
+
+        @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+
+        .app {
+            width: 90%; max-width: 400px; background: var(--card); border-radius: 40px; padding: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2); text-align: center; position: relative;
+            display: flex; flex-direction: column; max-height: 95vh; backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3); z-index: 1;
+        }
+
+        button, .nav-btn, li, .mode-toggle, a, .app-logo-clean, .gear-btn, .menu-item {
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            cursor: pointer !important;
+        }
+        button:hover, .nav-btn:hover, li:hover, .app-logo-clean:hover, .gear-btn:hover { transform: scale(1.05); }
+
+        .mode-toggle { position: absolute; top: 15px; right: 20px; font-size: 24px; z-index: 10; }
+        .gear-btn { position: absolute; top: 15px; left: 20px; font-size: 22px; z-index: 10; padding: 5px; }
+
+        .dropdown-menu {
+            position: absolute; top: 55px; left: 20px; background: var(--card);
+            border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            padding: 10px; display: none; text-align: left; z-index: 30; border: 1px solid var(--primary-light);
+        }
+        .menu-item { padding: 10px 15px; font-size: 0.85em; display: flex; align-items: center; gap: 10px; color: var(--text); border-radius: 8px; }
+        .menu-item:hover { background: var(--primary-light); }
+
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: var(--primary);
+            color: #fff; text-align: center; border-radius: 20px; padding: 16px;
+            position: fixed; z-index: 100; bottom: 40px; font-size: 14px; font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15); left: 50%; transform: translateX(-50%);
+            opacity: 0; transition: 0.4s;
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        .app-logo-clean { width: 60px; height: 60px; margin: 0 auto 5px; display: block; }
+        .quote-box { font-style: italic; color: var(--sub); margin: 5px 0 15px; font-size: 0.85em; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+
+        .progress-card { background: linear-gradient(135deg, var(--primary), #a7d7c5); color: white; padding: 15px; border-radius: 25px; margin: 10px 0; }
+        .bar { background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; margin-top: 8px; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; background: white; transition: 1s ease; }
+
+        .bookmark-box { background: var(--primary-light); border: 2px dashed var(--primary); border-radius: 20px; padding: 10px; margin: 10px 0; }
+
+        .scroll-wrapper { position: relative; display: flex; align-items: center; margin: 10px 0; }
+        ul { display: flex; overflow-x: auto; gap: 12px; padding: 10px 0; list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; width: 100%; }
+        ul::-webkit-scrollbar { display: none; }
+
+        li {
+            flex: 0 0 150px; height: 160px; background: var(--card); border: 2px solid var(--primary-light); padding: 15px; border-radius: 30px;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center; scroll-snap-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn { position: absolute; width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; border: none; z-index: 5; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .prev { left: -10px; } .next { right: -10px; }
+
+        button { padding: 14px; border-radius: 20px; border: none; font-weight: bold; width: 100%; margin-top: 10px; font-size: 0.9em; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .btn-main { background: var(--primary); color: white; }
+        .btn-wa-outline { background: transparent; border: 2px solid var(--wa-color); color: var(--wa-color); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+        .footer-brand { margin-top: 15px; font-size: 0.7em; color: var(--sub); letter-spacing: 1px; font-weight: bold; opacity: 0.7; }
+        .hidden { display: none; }
+        input { width: 85%; padding: 12px; margin: 8px 0; border: 2px solid #eee; border-radius: 15px; text-align: center; outline: none; background: var(--card); color: var(--text); transition: 0.3s; }
+        input:focus { border-color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="decoration allah">الله</div>
+<div class="decoration muhammad">محمد</div>
+
+<div id="toast"></div>
+<audio id="murottal"></audio>
+
+<div class="app">
+    <div class="gear-btn" onclick="toggleMenu()">⚙️</div>
+    <div class="mode-toggle" onclick="toggleDarkMode()">🌓</div>
+
+    <div class="dropdown-menu" id="dropdown">
+        <div class="menu-item" onclick="toggleAudio()">🔊 On/Off Audio</div>
+        <div class="menu-item" onclick="playRandomSurah()">🔀 Putar Acak (Surah)</div>
+        <div class="menu-item" onclick="toggleSubtitle()">🌍 Subtitle: <span id="subLabel">Indo</span></div>
+    </div>
+
+    <div id="setup-page">
+        <svg class="app-logo-clean" viewBox="0 0 100 100">
+            <path d="M50 5 L65 20 L80 20 L80 35 L95 50 L80 65 L80 80 L65 80 L50 95 L35 80 L20 80 L20 65 L5 50 L20 35 L20 20 L35 20 Z" fill="none" stroke="#8fb9a8" stroke-width="3"/>
+            <path d="M35 45 L50 55 L65 45 M35 52 L50 62 L65 52" fill="none" stroke="#8fb9a8" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h2 style="color: var(--primary); margin: 0;">Tadarus Yuk</h2>
+        <div class="quote-box" id="quote"></div>
+        <div id="form-input">
+            <input type="text" id="userName" placeholder="Nama Kamu">
+            <input type="number" id="startJuz" placeholder="Mulai Juz Berapa? (1-30)">
+            <button class="btn-main" onclick="startApp()">✨ Mulai Tadarus</button>
+        </div>
+        <div id="continue-section" class="hidden">
+            <button class="btn-outline" onclick="continueProgres()">📖 Lanjutkan</button>
+            <button style="font-size: 0.75em; color: var(--sub); background:none; box-shadow:none; margin-top:8px; cursor:pointer;" onclick="resetData()">Hapus Data</button>
+        </div>
+        <div class="footer-brand">@santri.company™</div>
+    </div>
+
+    <div id="main-page" class="hidden">
+        <h3 id="welcomeMsg" style="margin:0; color: var(--primary); font-size: 1em;"></h3>
+        <div class="progress-card">
+            <strong id="progressText" style="font-size: 1.1em;">0 / 30 Juz</strong>
+            <div class="bar"><div class="bar-fill" id="bar"></div></div>
+        </div>
+        <div class="bookmark-box">
+            <span style="font-size: 0.7em; font-weight: bold; color: var(--primary);">📍 CATATAN AYAT TERAKHIR</span>
+            <input type="text" id="lastAyat" placeholder="Contoh: Al-Baqarah 150" style="border:none; background:transparent; font-size: 0.85em; width: 95%;" oninput="saveLastAyat()">
+        </div>
+        <div class="scroll-wrapper">
+            <button class="nav-btn prev" onclick="scrollList(-160)">❮</button>
+            <ul id="list"></ul>
+            <button class="nav-btn next" onclick="scrollList(160)">❯</button>
+        </div>
+
+        <button class="btn-wa-outline" onclick="shareWA()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766 0-3.18-2.587-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793 0-.852.448-1.271.607-1.436.158-.165.344-.206.459-.206.114 0 .229.001.328.005.102.005.24-.039.374.285.139.338.476 1.158.517 1.242.041.085.069.184.012.298-.057.115-.085.184-.171.285-.087.103-.183.229-.262.307-.087.085-.177.177-.077.349.1.173.444.733.95 1.185.653.582 1.201.763 1.374.848.173.085.276.071.379-.048.103-.118.441-.513.56-.688.118-.174.238-.145.4-.085.164.06.1 .47 1.037.935.138.069.23.104.288.199.058.094.058.547-.086.952zM12 2.163c5.429 0 9.837 4.408 9.837 9.837 0 5.429-4.408 9.837-9.837 9.837-5.429 0-9.837-4.408-9.837-9.837 0-5.429 4.408-9.837 9.837-9.837zM12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12z"/></svg>
+            Bagikan Progres
+        </button>
+        <button class="btn-main" onclick="saveData()">💾 Simpan Progres</button>
+        <button class="btn-outline" onclick="goHome()">🏠 Menu Utama</button>
+        <div class="footer-brand" style="margin-top: 10px;">@santri.company™</div>
+    </div>
+</div>
+
+<script>
+    const detailedData = [
+        "Al-Fatihah 1 - Al-Baqarah 141", "Al-Baqarah 142 - 252", "Al-Baqarah 253 - Ali-Imran 92", 
+        "Ali-Imran 93 - An-Nisa 23", "An-Nisa 24 - 147", "An-Nisa 148 - Al-Ma'idah 81", 
+        "Al-Ma'idah 82 - Al-An'am 110", "Al-An'am 111 - Al-A'raf 87", "Al-A'raf 88 - Al-Anfal 40", 
+        "Al-Anfal 41 - At-Taubah 92", "At-Taubah 93 - Hud 5", "Hud 6 - Yusuf 52", 
+        "Yusuf 53 - Al-Hijr 1", "Al-Hijr 2 - An-Nahl 128", "Al-Isra 1 - Al-Kahfi 74",
+        "Al-Kahfi 75 - Maryam 135", "Al-Anbiya 1 - Al-Hajj 78", "Al-Mu'minun 1 - Al-Furqan 20", 
+        "Al-Furqan 21 - An-Naml 55", "An-Naml 56 - Al-Qasas 50", "Al-Qasas 51 - Al-Ahzab 30", 
+        "Al-Ahzab 31 - Yasin 27", "Yasin 28 - Az-Zumar 31", "Az-Zumar 32 - Fussilat 46", 
+        "Fussilat 47 - Al-Jasiyah 37", "Al-Ahqaf 1 - Az-Zariyat 30", "Az-Zariyat 31 - Al-Hadid 29", 
+        "Al-Mujadilah 1 - At-Tahrim 12", "Al-Mulk 1 - Al-Mursalat 50", "An-Naba 1 - An-Nas 6"
+    ];
+
+    const quotes = ["\"Al-Qur'an adalah penenang jiwa.\"", "\"Jadikan harimu bermakna dengan mengaji.\"", "\"Setiap ayat adalah petunjuk bagimu.\"", "\"Sebaik-baik kalian adalah yang belajar Al-Qur'an.\""];
+    const audio = document.getElementById("murottal");
+    let userData = JSON.parse(localStorage.getItem("tadarusUser")) || null;
+    let juzData = JSON.parse(localStorage.getItem("juzProgress")) || Array(30).fill(false);
+    let lastAyatNote = localStorage.getItem("lastAyatNote") || "";
+    let isEnglish = false;
+
+    function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.innerText = msg;
+        t.classList.add("show");
+        setTimeout(() => { t.classList.remove("show"); }, 3000);
+    }
+
+    // Audio API dari Quran.com (Lebih Stabil)
+    function playRandomSurah() {
+        const randomSurah = Math.floor(Math.random() * 114) + 1;
+        audio.src = `https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/${randomSurah}.mp3`;
+        audio.play().catch(() => { console.log("Audio autostart dicegah browser"); });
+    }
+    audio.addEventListener('ended', playRandomSurah);
+
+    function toggleMenu() {
+        const m = document.getElementById("dropdown");
+        m.style.display = m.style.display === "block" ? "none" : "block";
+    }
+    
+    function toggleAudio() { 
+        if(audio.paused) { audio.play(); showToast("Murottal Dimulai 🔊"); } 
+        else { audio.pause(); showToast("Murottal Berhenti 🔇"); }
+        toggleMenu(); 
+    }
+
+    function toggleSubtitle() {
+        isEnglish = !isEnglish;
+        document.getElementById("subLabel").innerText = isEnglish ? "English" : "Indo";
+        renderList(); toggleMenu();
+    }
+    
+    function toggleDarkMode() { document.body.classList.toggle("dark-mode"); }
+
+    document.getElementById("quote").innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+    if (userData) {
+        document.getElementById("continue-section").classList.remove("hidden");
+        document.getElementById("userName").value = userData.name;
+    }
+
+    function startApp() {
+        const name = document.getElementById("userName").value;
+        const start = parseInt(document.getElementById("startJuz").value);
+        if (!name || isNaN(start) || start < 1 || start > 30) return showToast("Isi data (Juz 1-30) ya kawan!");
+        userData = { name };
+        juzData = Array(30).fill(false);
+        for(let i = 0; i < start - 1; i++) juzData[i] = true;
+        playRandomSurah();
+        saveAndRender();
+    }
+
+    function continueProgres() { if (userData) { playRandomSurah(); saveAndRender(); } }
+
+    function saveAndRender() {
+        localStorage.setItem("tadarusUser", JSON.stringify(userData));
+        localStorage.setItem("juzProgress", JSON.stringify(juzData));
+        document.getElementById("setup-page").classList.add("hidden");
+        document.getElementById("main-page").classList.remove("hidden");
+        document.getElementById("welcomeMsg").innerText = `Assalamu'alaikum, ${userData.name}!`;
+        document.getElementById("lastAyat").value = lastAyatNote;
+        renderList();
+    }
+
+    function renderList() {
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+        let done = 0;
+        juzData.forEach((val, i) => {
+            if (val) done++;
+            const li = document.createElement("li");
+            const lang = isEnglish ? "en" : "id";
+            const detailInfo = detailedData[i];
+
+            li.innerHTML = `
+                <div style="font-weight: bold; color: var(--primary); font-size: 0.9em;">JUZ ${i+1}</div>
+                <div style="font-size: 0.65em; color: var(--sub); line-height: 1.3; text-align:center; padding: 0 5px;">${detailInfo}</div>
+                <a href="https://quran.com/juz/${i+1}?translation=${lang}" target="_blank" style="font-size: 10px; color: var(--primary); text-decoration: none; border: 1.5px solid var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: bold;">📖 BACA</a>
+                <input type="checkbox" style="width:24px; height:24px; accent-color: var(--primary); cursor:pointer;" ${val ? "checked":""} onchange="toggle(${i})">`;
+            list.appendChild(li);
+        });
+        const percent = Math.round(done/30*100);
+        document.getElementById("progressText").innerText = `${done} / 30 Juz (${percent}%)`;
+        document.getElementById("bar").style.width = percent + "%";
+    }
+
+    function toggle(i) { juzData[i] = !juzData[i]; localStorage.setItem("juzProgress", JSON.stringify(juzData)); renderList(); }
+    function scrollList(val) { document.getElementById("list").scrollBy({ left: val, behavior: 'smooth' }); }
+    function saveLastAyat() { lastAyatNote = document.getElementById("lastAyat").value; localStorage.setItem("lastAyatNote", lastAyatNote); }
+    
+    function shareWA() {
+        let done = juzData.filter(v => v).length;
+        let msg = `*Progress Tadarus Al-Qur'an*%0A%0AAlhamdulillah, saya sudah menyelesaikan: *${done}/30 Juz*.%0AAyat terakhir: *${lastAyatNote || '-'}*%0A%0A_Ayo istiqomah tilawah bersama @santri.company™_ 📖✨`;
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+    
+    function resetData() { if(confirm("Hapus semua progres kamu?")) { localStorage.clear(); location.reload(); } }
+    function saveData() { showToast("Progres berhasil disimpan! ✅"); }
+    function goHome() { location.reload(); }
+</script>
+</body>
+</html>
